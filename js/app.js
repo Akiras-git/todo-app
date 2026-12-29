@@ -77,6 +77,5 @@ form.addEventListener('submit', (event) => {
 
 // ページを開いたときに、保存されたタスクを復元する
 for (const todo of loadTodos()) {
-  const dueDate = typeof todo.dueDate === 'string' ? todo.dueDate : '';
-  addTodo(todo.text, todo.completed === true, dueDate);
+  addTodo(todo.text, todo.completed, todo.dueDate);
 }
