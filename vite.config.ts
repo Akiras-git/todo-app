@@ -15,7 +15,8 @@ export default defineConfig({
       // 起動処理だけの main.tsx、型定義、テスト自体は集計しない
       exclude: ['src/main.tsx', 'src/types.ts', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
       // 100% のファイルも一覧に表示する
-      reporter: [['text', { skipFull: false }], 'html'],
+      // json-summary は CI の実行サマリーに使う
+      reporter: [['text', { skipFull: false }], 'html', 'json-summary'],
     },
   },
 });
