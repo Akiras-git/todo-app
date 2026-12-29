@@ -5,14 +5,35 @@ interface Props {
   todo: Todo;
   onChange: (changes: Partial<Pick<Todo, 'completed' | 'dueDate' | 'memo'>>) => void;
   onDelete: () => void;
+  /** 指定すると、ドラッグ用のつまみを表示する */
+  drag?: { onStart: () => void; onEnd: () => void };
 }
 
-export default function TodoItem({ todo, onChange, onDelete }: Props) {
+export default function TodoItem({ todo, onChange, onDelete, drag }: Props) {
   const [isMemoOpen, setMemoOpen] = useState(false);
   const hasMemo = todo.memo !== '';
 
   return (
     <li className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-4 py-3 shadow-sm transition hover:shadow-md dark:bg-slate-800">
+      {drag && (
+        // 入力欄の文字選択を妨げないよう、つまみだけをドラッグできるようにする
+        <span
+          draggable
+          onDragStart={(event) => {
+            event.dataTransfer.setData('text/plain', todo.text); // Firefox はデータがないとドラッグできない
+            const item = event.currentTarget.closest('li');
+            if (item) event.dataTransfer.setDragImage(item, 0, 0);
+            drag.onStart();
+          }}
+          onDragEnd={drag.onEnd}
+          className="cursor-grab px-1 text-slate-400 select-none active:cursor-grabbing"
+          aria-label={`「${todo.text}」をドラッグして移動`}
+          title="ドラッグして移動"
+        >
+          ⠿
+        </span>
+      )}
+
       <label className="flex min-w-0 flex-[1_1_160px] cursor-pointer items-center gap-3 wrap-anywhere">
         <input
           type="checkbox"
