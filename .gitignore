@@ -17,3 +17,7 @@ desktop.ini
 # 秘密情報
 .env
 .env.*
+
+# 依存パッケージとビルド結果
+node_modules/
+dist/
