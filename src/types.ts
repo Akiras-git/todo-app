@@ -6,4 +6,14 @@ export interface Todo {
   dueDate: string;
   /** 未入力は空文字 */
   memo: string;
+  /** 所属するセクション。未分類は空文字 */
+  sectionId: string;
 }
+
+export interface Section {
+  id: string;
+  name: string;
+}
+
+/** 一覧の表示形式（list: リスト、board: カンバン） */
+export type View = 'list' | 'board';
