@@ -1,0 +1,19 @@
+# OS が自動生成するファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# エディタ・ツールの個人設定
+.vscode/
+.idea/
+.claude/settings.local.json
+*.swp
+*~
+
+# ログ・一時ファイル
+*.log
+*.tmp
+
+# 秘密情報
+.env
+.env.*
