@@ -3,22 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>TODOアプリ</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/storage.js" defer></script>
-  <script src="js/app.js" defer></script>
 </head>
 <body>
-  <main class="container">
-    <h1>TODO</h1>
-
-    <form id="todo-form" class="todo-form">
-      <input id="todo-input" type="text" placeholder="やることを入力" aria-label="やること" autocomplete="off">
-      <input id="todo-due" type="date" aria-label="期日（任意）" title="期日（任意）">
-      <button type="submit">追加</button>
-    </form>
-
-    <ul id="todo-list" class="todo-list"></ul>
-  </main>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
