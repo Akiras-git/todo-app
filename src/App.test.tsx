@@ -80,6 +80,47 @@ describe('期日', () => {
   });
 });
 
+describe('メモ', () => {
+  const memoButton = (name: string) => screen.getByRole('button', { name: new RegExp(`「${name}」のメモ`) });
+  const memoField = (name: string) => screen.getByRole('textbox', { name: `「${name}」のメモ内容` });
+
+  it('ボタンで入力欄を開閉できる', async () => {
+    const { user } = await setup('a');
+    expect(memoButton('a')).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(memoButton('a'));
+    expect(memoField('a')).toHaveFocus();
+
+    await user.click(memoButton('a'));
+    expect(screen.queryByRole('textbox', { name: '「a」のメモ内容' })).not.toBeInTheDocument();
+  });
+
+  it('複数行を入力でき、閉じても入力ありと分かる', async () => {
+    const { user } = await setup('a', 'b');
+    await user.click(memoButton('a'));
+    await user.type(memoField('a'), '1行目{Enter}2行目');
+    expect(memoField('a')).toHaveValue('1行目\n2行目');
+    await user.click(memoButton('a'));
+
+    expect(memoButton('a')).toHaveTextContent('メモ ●');
+    expect(memoButton('b')).not.toHaveTextContent('●');
+  });
+
+  it('開き直してもメモが残り、消すと入力なしに戻る', async () => {
+    const { user, unmount } = await setup('a');
+    await user.click(memoButton('a'));
+    await user.type(memoField('a'), '覚え書き');
+    unmount();
+
+    render(<App />);
+    await user.click(memoButton('a'));
+    expect(memoField('a')).toHaveValue('覚え書き');
+
+    await user.clear(memoField('a'));
+    expect(memoButton('a')).not.toHaveTextContent('●');
+  });
+});
+
 describe('削除', () => {
   it('選んだタスクだけを削除し、入力欄にフォーカスを戻す', async () => {
     const { user } = await setup('a', 'b');
