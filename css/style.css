@@ -17,11 +17,15 @@ body {
 
 .todo-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
+#todo-input {
+  flex: 1 1 180px;
+}
+
 .todo-form input {
-  flex: 1;
   min-width: 0;
   padding: 8px 12px;
   font-size: 1rem;
@@ -46,6 +50,7 @@ body {
 
 .todo-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
@@ -56,7 +61,7 @@ body {
 
 .todo-list label {
   display: flex;
-  flex: 1;
+  flex: 1 1 160px;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -73,8 +78,17 @@ body {
   text-decoration: line-through;
 }
 
+.due-date {
+  padding: 2px 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
 .delete-button {
   flex-shrink: 0;
+  margin-left: auto;
   padding: 4px 10px;
   border: 1px solid #dc2626;
   border-radius: 4px;

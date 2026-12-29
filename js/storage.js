@@ -2,7 +2,7 @@
 // GitHub Pages では同じドメインの他のアプリと保存場所を共有するため、キーにアプリ名を付ける
 const STORAGE_KEY = 'todo-app.todos';
 
-// 保存されたタスクを { text, completed } の配列で返す
+// 保存されたタスクを { text, completed, dueDate } の配列で返す
 function loadTodos() {
   try {
     const todos = JSON.parse(localStorage.getItem(STORAGE_KEY));
