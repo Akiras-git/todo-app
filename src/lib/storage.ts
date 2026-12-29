@@ -22,6 +22,7 @@ export function loadTodos(): Todo[] {
         text: item.text,
         completed: item.completed === true,
         dueDate: /^\d{4}-\d{2}-\d{2}$/.test(item.dueDate) ? item.dueDate : '',
+        memo: typeof item.memo === 'string' ? item.memo : '',
       }));
   } catch (error) {
     console.warn('タスクを読み込めませんでした', error);
@@ -31,7 +32,7 @@ export function loadTodos(): Todo[] {
 
 export function saveTodos(todos: Todo[]): void {
   try {
-    const data = todos.map(({ text, completed, dueDate }) => ({ text, completed, dueDate }));
+    const data = todos.map(({ text, completed, dueDate, memo }) => ({ text, completed, dueDate, memo }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
     // 容量超過などで保存できなくても、画面の操作は続けられるようにする

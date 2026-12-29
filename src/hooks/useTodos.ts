@@ -11,10 +11,10 @@ export function useTodos() {
   }, [todos]);
 
   const addTodo = (text: string, dueDate: string) => {
-    setTodos((current) => [...current, { id: createId(), text, dueDate, completed: false }]);
+    setTodos((current) => [...current, { id: createId(), text, dueDate, completed: false, memo: '' }]);
   };
 
-  const updateTodo = (id: string, changes: Partial<Pick<Todo, 'completed' | 'dueDate'>>) => {
+  const updateTodo = (id: string, changes: Partial<Pick<Todo, 'completed' | 'dueDate' | 'memo'>>) => {
     setTodos((current) => current.map((todo) => (todo.id === id ? { ...todo, ...changes } : todo)));
   };
 
