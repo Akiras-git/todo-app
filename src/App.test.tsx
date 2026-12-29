@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 
 const textInput = () => screen.getByRole('textbox', { name: 'やること' });
@@ -153,6 +153,15 @@ describe('セクション', () => {
     expect(within(region('未分類')).getByText('迷子')).toBeInTheDocument();
   });
 
+  it('削除しても、他のセクションのタスクは移らない', async () => {
+    localStorage.setItem('todo-app.sections', JSON.stringify([{ id: 's1', name: '仕事' }, { id: 's2', name: '家' }]));
+    localStorage.setItem('todo-app.todos', JSON.stringify([{ text: '掃除', sectionId: 's2' }]));
+    const { user } = await setup();
+    await user.click(screen.getByRole('button', { name: 'セクション「仕事」を削除' }));
+
+    expect(within(region('家')).getByText('掃除')).toBeInTheDocument();
+  });
+
   it('削除すると、中のタスクは未分類に移る', async () => {
     localStorage.setItem('todo-app.sections', JSON.stringify([{ id: 's1', name: '仕事' }, { id: 's2', name: '家' }]));
     localStorage.setItem('todo-app.todos', JSON.stringify([{ text: '報告', sectionId: 's1' }]));
@@ -249,6 +258,24 @@ describe.each(['リスト', 'カンバン'])('ドラッグで移動（%s表示�
 
     fireEvent.dragLeave(region('仕事'));
     expect(region('仕事')).not.toHaveClass('ring-2');
+  });
+
+  it('セクション内の子要素に移っただけなら、枠線は残る', async () => {
+    await prepare();
+    fireEvent.dragStart(handle('a'), { dataTransfer });
+    fireEvent.dragOver(region('仕事'), { dataTransfer });
+    // jsdom には DragEvent がなく relatedTarget が渡らないため、直接設定する
+    const leave = createEvent.dragLeave(region('仕事'));
+    Object.defineProperty(leave, 'relatedTarget', { value: within(region('仕事')).getByRole('list') });
+    fireEvent(region('仕事'), leave);
+    expect(region('仕事')).toHaveClass('ring-2');
+  });
+
+  it('タスクの行が見つからなくても、移動できる', async () => {
+    await prepare();
+    vi.spyOn(Element.prototype, 'closest').mockReturnValueOnce(null);
+    drag('a', '仕事');
+    expect(within(region('仕事')).getByText('a')).toBeInTheDocument();
   });
 
   it('ドラッグを中止した後のドロップは無視する', async () => {
