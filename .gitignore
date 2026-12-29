@@ -21,3 +21,6 @@ desktop.ini
 # 依存パッケージとビルド結果
 node_modules/
 dist/
+
+# テストのカバレッジ
+coverage/
