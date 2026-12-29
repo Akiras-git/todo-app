@@ -1,0 +1,67 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createId, loadTodos, saveTodos } from './storage';
+
+const KEY = 'todo-app.todos';
+const store = (value: unknown) => localStorage.setItem(KEY, JSON.stringify(value));
+
+describe('createId', () => {
+  it('呼ぶたびに異なるIDを返す', () => {
+    expect(createId()).not.toBe(createId());
+  });
+});
+
+describe('loadTodos', () => {
+  it('何も保存されていなければ空の配列を返す', () => {
+    expect(loadTodos()).toEqual([]);
+  });
+
+  it('保存されたタスクを読み込む', () => {
+    store([{ text: '牛乳', completed: true, dueDate: '2027-01-15' }]);
+    expect(loadTodos()).toEqual([
+      { id: expect.any(String), text: '牛乳', completed: true, dueDate: '2027-01-15' },
+    ]);
+  });
+
+  it('以前の形式のデータは、未完了・期日なしになる', () => {
+    store([{ text: '古いタスク' }]);
+    expect(loadTodos()[0]).toMatchObject({ completed: false, dueDate: '' });
+  });
+
+  it.each([123, 'tomorrow', '2027/01/15', null])('不正な期日 %j は空にする', (dueDate) => {
+    store([{ text: 'a', dueDate }]);
+    expect(loadTodos()[0].dueDate).toBe('');
+  });
+
+  it('text が文字列でない項目は除く', () => {
+    store([null, { text: 1 }, { text: '残る' }]);
+    expect(loadTodos().map((todo) => todo.text)).toEqual(['残る']);
+  });
+
+  it('配列でないデータは空の配列にする', () => {
+    store({ text: 'a' });
+    expect(loadTodos()).toEqual([]);
+  });
+
+  it('壊れたデータは警告を出して空の配列にする', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    localStorage.setItem(KEY, '{broken');
+    expect(loadTodos()).toEqual([]);
+    expect(warn).toHaveBeenCalled();
+  });
+});
+
+describe('saveTodos', () => {
+  it('ID を除いて保存する', () => {
+    saveTodos([{ id: 'x', text: 'a', completed: false, dueDate: '' }]);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([{ text: 'a', completed: false, dueDate: '' }]);
+  });
+
+  it('保存に失敗しても例外を投げず、警告を出す', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+    expect(() => saveTodos([])).not.toThrow();
+    expect(warn).toHaveBeenCalled();
+  });
+});
